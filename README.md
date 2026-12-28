@@ -19,7 +19,8 @@ Aplicación móvil **100% offline** para Android enfocada en el control de inven
 
 - **Framework:** Expo (~58.1) + React Native (0.88) + React (19.3)
 - **Lenguaje:** TypeScript (~6.0) en modo estricto (`strict: true`)
-- **Navegación:** Expo Router
+- **Navegación:** Expo Router (navegación por pestañas inferiores en `src/app/(tabs)/`)
+- **Iconografía:** `@expo/vector-icons` (`Ionicons`)
 - **Base de datos local:** `expo-sqlite` (almacenamiento relacional local en el dispositivo)
 - **Gestor de paquetes:** `pnpm`
 
@@ -42,10 +43,11 @@ La aplicación utiliza un archivo local `control_negocio.db` administrado median
 ## Estructura y convenciones
 
 - Todo el código fuente vive dentro de `src/` con alias de importación `@/*` configurado en `tsconfig.json`.
-- `src/app/`: **únicamente pantallas y archivos de layout** (regla de Expo Router).
+- `src/app/`: **únicamente pantallas y archivos de layout** (regla de Expo Router). Las 4 vistas principales viven en el grupo `src/app/(tabs)/` (`index.tsx` para Vender, `inventario.tsx`, `resumen.tsx` y `calculadora.tsx`).
 - `src/database/`: inicialización del esquema (`db.ts`) y consultas separadas por dominio (`productos.ts`, `ventas.ts`).
 - `src/types/`: interfaces y tipos de TypeScript (`models.ts`).
 - `src/utils/`: funciones puras de conversión de moneda (pesos ↔ centavos) y fechas locales (`format.ts`).
+- `src/constants/`: paleta de colores centralizada (`colors.ts`).
 - `src/components/`: componentes visuales reutilizables.
 
 ## Requisitos e instalación local
@@ -82,7 +84,7 @@ sudo firewall-cmd --reload
 - [x] Limpieza de plantilla base y documentación inicial
 - [x] Esquema relacional en SQLite (`productos` y `ventas`)
 - [x] Capa de consultas SQLite y utilidades de moneda/fecha
-- [ ] Navegación principal y pantallas base
+- [x] Navegación principal y pantallas base
 - [ ] Gestión de inventario (alta y edición de productos)
 - [ ] Registro de ventas con ajuste de precio en tiempo real
 - [ ] Corte del día y estadísticas de ganancia / variación de precio
