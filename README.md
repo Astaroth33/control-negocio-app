@@ -28,3 +28,35 @@ Aplicación móvil **100% offline** para Android enfocada en el control de inven
 1. Clonar el repositorio e instalar dependencias:
    ```bash
    pnpm install
+   ```
+   > **Nota sobre `pnpm` y Metro:** El repositorio incluye un archivo `.npmrc` con `node-linker=hoisted` para evitar errores de resolución de módulos con el empaquetador Metro de React Native.
+
+2. Iniciar el servidor de desarrollo:
+   ```bash
+   pnpm start
+   ```
+
+3. Escanear el código QR con **Expo Go** en un dispositivo Android conectado a la misma red Wi-Fi.
+
+### Nota para Linux / openSUSE (`firewalld`)
+
+Si el dispositivo móvil no logra conectarse al servidor de desarrollo por Wi-Fi, es necesario permitir el tráfico entrante en el puerto `8081/tcp` (usado por Metro):
+
+```bash
+# Temporal (solo para la sesión actual)
+sudo firewall-cmd --add-port=8081/tcp
+
+# Permanente (opcional)
+sudo firewall-cmd --permanent --add-port=8081/tcp
+sudo firewall-cmd --reload
+```
+
+## Progreso
+
+- [x] Inicialización del proyecto con Expo, TypeScript y `expo-sqlite`
+- [x] Limpieza de plantilla base y documentación inicial
+- [ ] Esquema relacional en SQLite (`productos` y `ventas`)
+- [ ] Navegación principal y pantallas base
+- [ ] Gestión de inventario (alta y edición de productos)
+- [ ] Registro de ventas con ajuste de precio en tiempo real
+- [ ] Corte del día y estadísticas de ganancia / variación de precio
