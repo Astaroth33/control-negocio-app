@@ -33,16 +33,19 @@ La aplicación utiliza un archivo local `control_negocio.db` administrado median
 ### Decisiones técnicas clave
 
 - **Montos en centavos (`INTEGER`):** los precios se almacenan como enteros (por ejemplo, `$15.50` se guarda como `1550`) para evitar errores de redondeo propios de punto flotante (`REAL`).
+- **Transacciones exclusivas atómicas:** el registro de cada venta se ejecuta dentro de `withExclusiveTransactionAsync`, verificando stock, descontando `stock_actual` e insertando la venta en una sola operación indivisible (si algo falla, SQLite revierte todo).
 - **Integridad histórica:** cada venta guarda una copia del costo y precio esperado vigentes en ese momento, y los productos eliminados usan borrado lógico (`activo = 0`) para no alterar reportes pasados.
-- **Corte diario por hora local (`fecha_local`):** se registra explícitamente el día en formato `YYYY-MM-DD` del dispositivo para evitar desfases con el reloj UTC de SQLite en ventas nocturnas.
+- **Corte diario por hora local (`fecha_local`):** se construye el día `YYYY-MM-DD` desde los componentes locales de `Date` (sin usar `toISOString()`) para evitar desfases con el reloj UTC de SQLite en ventas nocturnas.
+- **Prioridad en estadísticas de variación:** la consulta agrupa por producto y ordena primero los artículos con mayor diferencia negativa frente al precio esperado (`diferencia_total ASC`) para detectar rápido dónde se cede más margen.
 - **Configuración de motor:** activación de `PRAGMA foreign_keys = ON` en cada conexión, modo `WAL` (*Write-Ahead Logging*), índices sobre `fecha_local` y `producto_id`, y versionado del esquema mediante `PRAGMA user_version`.
 
 ## Estructura y convenciones
 
 - Todo el código fuente vive dentro de `src/` con alias de importación `@/*` configurado en `tsconfig.json`.
 - `src/app/`: **únicamente pantallas y archivos de layout** (regla de Expo Router).
-- `src/database/`: conexión, inicialización del esquema y consultas SQLite.
+- `src/database/`: inicialización del esquema (`db.ts`) y consultas separadas por dominio (`productos.ts`, `ventas.ts`).
 - `src/types/`: interfaces y tipos de TypeScript (`models.ts`).
+- `src/utils/`: funciones puras de conversión de moneda (pesos ↔ centavos) y fechas locales (`format.ts`).
 - `src/components/`: componentes visuales reutilizables.
 
 ## Requisitos e instalación local
@@ -78,7 +81,7 @@ sudo firewall-cmd --reload
 - [x] Inicialización del proyecto con Expo, TypeScript y `expo-sqlite`
 - [x] Limpieza de plantilla base y documentación inicial
 - [x] Esquema relacional en SQLite (`productos` y `ventas`)
-- [ ] Capa de consultas SQLite y utilidades de moneda/fecha
+- [x] Capa de consultas SQLite y utilidades de moneda/fecha
 - [ ] Navegación principal y pantallas base
 - [ ] Gestión de inventario (alta y edición de productos)
 - [ ] Registro de ventas con ajuste de precio en tiempo real
