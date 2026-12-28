@@ -1,13 +1,19 @@
 # Control de Negocio
 
-Aplicación móvil **100% offline** para Android enfocada en el control de inventario, registro ágil de ventas con precio flexible, cálculo de ganancia real y estadísticas de variación de precios.
+Aplicación móvil **100% offline** para Android enfocada en el control de inventario, registro ágil de ventas con precio flexible, cálculo de ganancia real, estadísticas de variación de precios y cálculo de precios sugeridos de venta.
 
 ## Funcionalidades objetivo
 
-- **Catálogo de productos:** alta de productos con nombre, cantidad disponible, precio de costo y precio de venta esperado.
+- **Catálogo de productos:** alta y administración de productos con nombre, cantidad disponible, precio de costo y precio de venta esperado.
 - **Registro de ventas flexible:** descuento automático de inventario, permitiendo mantener el precio esperado o ajustarlo al momento de la venta.
 - **Control diario:** consulta rápida de stock restante y ganancia real del día.
 - **Análisis de variación de precios:** comparación entre el precio esperado y el precio real de venta para identificar dónde se ceden descuentos y qué mejorar.
+- **Calculadora independiente de precio de venta:** herramienta de apoyo que calcula y compara en paralelo el precio sugerido usando **Markup (sobre el costo)** y **Margen de utilidad bruta (sobre la venta)**.
+
+## Reglas de negocio (v1)
+
+- **Unidades enteras:** el stock y las cantidades vendidas se manejan por piezas enteras (`INTEGER`).
+- **Bloqueo estricto sin stock:** no se permite registrar una venta si la cantidad supera el inventario disponible, protegiendo el stock tanto en la interfaz como en SQLite (`CHECK (stock_actual >= 0)`).
 
 ## Stack tecnológico
 
@@ -17,11 +23,27 @@ Aplicación móvil **100% offline** para Android enfocada en el control de inven
 - **Base de datos local:** `expo-sqlite` (almacenamiento relacional local en el dispositivo)
 - **Gestor de paquetes:** `pnpm`
 
+## Base de datos local (SQLite)
+
+La aplicación utiliza un archivo local `control_negocio.db` administrado mediante `SQLiteProvider` con dos tablas principales:
+
+- **`productos`:** catálogo activo e inventario (`id`, `nombre`, `stock_actual`, `precio_costo`, `precio_esperado`, `activo`, `creado_en`).
+- **`ventas`:** historial transaccional ligado a `productos(id)` (`id`, `producto_id`, `cantidad`, `precio_costo_momento`, `precio_esperado_momento`, `precio_venta_real`, `fecha_local`, `vendido_en`).
+
+### Decisiones técnicas clave
+
+- **Montos en centavos (`INTEGER`):** los precios se almacenan como enteros (por ejemplo, `$15.50` se guarda como `1550`) para evitar errores de redondeo propios de punto flotante (`REAL`).
+- **Integridad histórica:** cada venta guarda una copia del costo y precio esperado vigentes en ese momento, y los productos eliminados usan borrado lógico (`activo = 0`) para no alterar reportes pasados.
+- **Corte diario por hora local (`fecha_local`):** se registra explícitamente el día en formato `YYYY-MM-DD` del dispositivo para evitar desfases con el reloj UTC de SQLite en ventas nocturnas.
+- **Configuración de motor:** activación de `PRAGMA foreign_keys = ON` en cada conexión, modo `WAL` (*Write-Ahead Logging*), índices sobre `fecha_local` y `producto_id`, y versionado del esquema mediante `PRAGMA user_version`.
+
 ## Estructura y convenciones
 
 - Todo el código fuente vive dentro de `src/` con alias de importación `@/*` configurado en `tsconfig.json`.
-- Dentro de `src/app/` se colocan **únicamente pantallas y archivos de layout** (regla de Expo Router).
-- La lógica de negocio, base de datos, tipos y componentes reutilizables se organizan en carpetas separadas dentro de `src/`.
+- `src/app/`: **únicamente pantallas y archivos de layout** (regla de Expo Router).
+- `src/database/`: conexión, inicialización del esquema y consultas SQLite.
+- `src/types/`: interfaces y tipos de TypeScript (`models.ts`).
+- `src/components/`: componentes visuales reutilizables.
 
 ## Requisitos e instalación local
 
@@ -55,8 +77,10 @@ sudo firewall-cmd --reload
 
 - [x] Inicialización del proyecto con Expo, TypeScript y `expo-sqlite`
 - [x] Limpieza de plantilla base y documentación inicial
-- [ ] Esquema relacional en SQLite (`productos` y `ventas`)
+- [x] Esquema relacional en SQLite (`productos` y `ventas`)
+- [ ] Capa de consultas SQLite y utilidades de moneda/fecha
 - [ ] Navegación principal y pantallas base
 - [ ] Gestión de inventario (alta y edición de productos)
 - [ ] Registro de ventas con ajuste de precio en tiempo real
 - [ ] Corte del día y estadísticas de ganancia / variación de precio
+- [ ] Calculadora independiente de precio de venta (Markup vs. Margen)
