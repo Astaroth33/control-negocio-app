@@ -19,6 +19,7 @@ Aplicación móvil **100% offline** para Android enfocada en el control de inven
 
 - **Lenguaje alineado al usuario final:** aunque el esquema SQLite conserva nombres descriptivos de dominio (`precio_costo` y `precio_esperado`), la interfaz utiliza preguntas directas con ayudas contextuales (*"¿Cuánto te cuesta?"* y *"¿En cuánto lo vendes?"*) y métricas escaneables (*"Te cuesta"*, *"Lo vendes"*, *"Ganas / pza"*) para reducir la carga cognitiva y evitar confusiones.
 - **Prevención de errores:** vista previa en vivo de la ganancia estimada (con alerta si se vende por debajo del costo), atajos rápidos de reposición (`+1`, `+5`, `+10`) y confirmación antes de desactivar productos.
+- **Flujo ágil de cobro:** selector híbrido de cantidad (`−` / campo editable / `+` limitado al stock disponible), precio normal precargado con opción rápida de restaurar (*"Usar normal"*), priorización visual de productos con existencias sobre artículos agotados y confirmación mediante banner temporal no bloqueante para encadenar ventas rápido.
 
 ## Stack tecnológico
 
@@ -54,7 +55,7 @@ La aplicación utiliza un archivo local `control_negocio.db` administrado median
 - `src/types/`: interfaces y tipos de TypeScript (`models.ts`).
 - `src/utils/`: funciones puras de conversión de moneda (pesos ↔ centavos) y fechas locales (`format.ts`).
 - `src/constants/`: paleta de colores centralizada (`colors.ts`).
-- `src/components/`: componentes visuales reutilizables (`ProductoFormModal.tsx`, `SurtirStockModal.tsx`).
+- `src/components/`: componentes visuales reutilizables (`ProductoFormModal.tsx`, `SurtirStockModal.tsx`, `RegistrarVentaModal.tsx`).
 
 ## Requisitos e instalación local
 
@@ -92,6 +93,6 @@ sudo firewall-cmd --reload
 - [x] Capa de consultas SQLite y utilidades de moneda/fecha
 - [x] Navegación principal y pantallas base
 - [x] Gestión de inventario (alta, edición, reposición de stock y borrado lógico)
-- [ ] Registro de ventas con ajuste de precio en tiempo real
+- [x] Registro de ventas con ajuste de precio en tiempo real
 - [ ] Corte del día y estadísticas de ganancia / variación de precio
 - [ ] Calculadora independiente de precio de venta (Markup vs. Margen)
