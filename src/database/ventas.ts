@@ -167,3 +167,36 @@ export async function obtenerEstadisticasVariacion(
     parametros
   );
 }
+
+/**
+ * Devuelve las fechas (YYYY-MM-DD) que tienen al menos una venta dentro de un rango.
+ * Útil para marcar días con actividad en el calendario mensual.
+ */
+export async function obtenerDiasConVentasEnRango(
+  db: SQLiteDatabase,
+  fechaInicio: string,
+  fechaFin: string
+): Promise<string[]> {
+  const filas = await db.getAllAsync<{ fecha_local: string }>(
+    `SELECT DISTINCT fecha_local
+     FROM ventas
+     WHERE fecha_local >= ? AND fecha_local <= ?
+     ORDER BY fecha_local ASC`,
+    [fechaInicio, fechaFin]
+  );
+
+  return filas.map((fila) => fila.fecha_local);
+}
+
+/**
+ * Devuelve la fecha local (YYYY-MM-DD) de la primera venta registrada, o null si aún no hay ventas.
+ */
+export async function obtenerPrimeraFechaVenta(
+  db: SQLiteDatabase
+): Promise<string | null> {
+  const fila = await db.getFirstAsync<{ primera_fecha: string | null }>(
+    "SELECT MIN(fecha_local) AS primera_fecha FROM ventas"
+  );
+
+  return fila?.primera_fecha ?? null;
+}

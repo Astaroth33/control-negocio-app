@@ -56,3 +56,55 @@ export function obtenerFechaHoraLocal(fecha: Date = new Date()): string {
   const segundos = String(fecha.getSeconds()).padStart(2, "0");
   return `${fechaBase} ${horas}:${minutos}:${segundos}`;
 }
+
+const MESES_CORTOS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+] as const;
+
+/**
+ * Suma o resta días a una fecha local YYYY-MM-DD usando hora local del dispositivo
+ * para evitar desfases de zona horaria (UTC).
+ */
+export function sumarDiasAFechaLocal(fechaLocal: string, dias: number): string {
+  const [anio = 2000, mes = 1, dia = 1] = fechaLocal.split("-").map(Number);
+  const fecha = new Date(anio, mes - 1, dia + dias);
+  return obtenerFechaLocal(fecha);
+}
+
+/**
+ * Devuelve una etiqueta legible para el selector de día ("Hoy", "Ayer" o "27 dic 2026").
+ */
+export function formatearFechaLegible(fechaLocal: string): string {
+  const hoy = obtenerFechaLocal();
+  if (fechaLocal === hoy) {
+    return "Hoy";
+  }
+
+  const ayer = sumarDiasAFechaLocal(hoy, -1);
+  if (fechaLocal === ayer) {
+    return "Ayer";
+  }
+
+  const [anio = 2000, mes = 1, dia = 1] = fechaLocal.split("-").map(Number);
+  const nombreMes = MESES_CORTOS[mes - 1] ?? "";
+  return `${dia} ${nombreMes} ${anio}`;
+}
+
+/**
+ * Extrae la hora en formato HH:mm desde una cadena "YYYY-MM-DD HH:mm:ss".
+ */
+export function extraerHoraCorta(fechaHoraLocal: string): string {
+  const partes = fechaHoraLocal.split(" ");
+  return partes[1]?.slice(0, 5) ?? "";
+}
