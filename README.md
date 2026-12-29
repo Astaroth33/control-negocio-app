@@ -22,6 +22,7 @@ Aplicación móvil **100% offline** para Android enfocada en el control de inven
 - **Prevención de errores:** vista previa en vivo de la ganancia estimada (con alerta si se vende por debajo del costo), atajos rápidos de reposición (`+1`, `+5`, `+10`) y confirmación antes de desactivar productos.
 - **Flujo ágil de cobro:** selector híbrido de cantidad (`−` / campo editable / `+` limitado al stock disponible), precio normal precargado con opción rápida de restaurar (*"Usar normal"*), priorización visual de productos con existencias sobre artículos agotados y confirmación mediante banner temporal no bloqueante para encadenar ventas rápido.
 - **Navegación temporal eficiente:** combinación de flechas rápidas para días cercanos con un calendario mensual propio (`CalendarioModal`) que marca con un punto los días con actividad, bloquea fechas futuras y ofrece atajos directos a **Primera venta** e **Ir a hoy**.
+- **Comparativa educativa en precios:** la calculadora recalcula en tiempo real con atajos de porcentaje (`20%`, `30%`, `40%`, `50%`), muestra equivalencias cruzadas entre ambos métodos, explica con lenguaje simple cuándo usar cada uno y protege el margen sobre venta cuando se ingresan porcentajes de 100% o mayores sin bloquear el cálculo sobre costo.
 
 ## Stack tecnológico
 
@@ -55,7 +56,7 @@ La aplicación utiliza un archivo local `control_negocio.db` administrado median
 - `src/app/`: **únicamente pantallas y archivos de layout** (regla de Expo Router). Las 4 vistas principales viven en el grupo `src/app/(tabs)/` (`index.tsx` para Vender, `inventario.tsx`, `resumen.tsx` y `calculadora.tsx`).
 - `src/database/`: inicialización del esquema (`db.ts`) y consultas separadas por dominio (`productos.ts`, `ventas.ts`).
 - `src/types/`: interfaces y tipos de TypeScript (`models.ts`).
-- `src/utils/`: funciones puras de conversión de moneda (pesos ↔ centavos) y manejo de fechas locales (`format.ts`).
+- `src/utils/`: funciones puras de conversión de moneda y fechas locales (`format.ts`) y fórmulas de precios sugeridos (`calculadora.ts`).
 - `src/constants/`: paleta de colores centralizada (`colors.ts`).
 - `src/components/`: componentes visuales reutilizables (`ProductoFormModal.tsx`, `SurtirStockModal.tsx`, `RegistrarVentaModal.tsx`, `CalendarioModal.tsx`).
 
@@ -97,4 +98,4 @@ sudo firewall-cmd --reload
 - [x] Gestión de inventario (alta, edición, reposición de stock y borrado lógico)
 - [x] Registro de ventas con ajuste de precio en tiempo real
 - [x] Corte del día, calendario interactivo y estadísticas de variación de precio
-- [ ] Calculadora independiente de precio de venta (Markup vs. Margen)
+- [x] Calculadora independiente de precio de venta (Markup vs. Margen)
